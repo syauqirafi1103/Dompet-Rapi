@@ -6,6 +6,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="DompetSage">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="icon" type="image/png" href="icon.png">
 <title>DompetSage — Catatan Lokal iPhone</title>
 <style>
   :root {
@@ -510,6 +512,7 @@
           <label class="btn-sec" style="cursor:pointer;">
             Impor JSON <input type="file" accept=".json,application/json" style="display:none;" onchange="importJson(event)">
           </label>
+          <button type="button" class="btn-sec" onclick="resetZeroAll()">Nolkan Semua Saldo</button>
           <button type="button" class="btn-danger" onclick="clearAll()">Hapus Semua Data</button>
         </div>
       </div>
@@ -533,10 +536,10 @@ var chartMode = 'exp';
 
 var state = {
   accounts: [
-    { id: 'cash_1', name: 'Tunai', kind: 'cash', base: 100000 },
-    { id: 'cash_2', name: 'Rekening Bank', kind: 'cash', base: 500000 },
-    { id: 'cash_3', name: 'E-Wallet / QRIS', kind: 'cash', base: 100000 },
-    { id: 'asset_1', name: 'Tabungan / Investasi', kind: 'asset', base: 1000000 }
+    { id: 'cash_1', name: 'Tunai', kind: 'cash', base: 0 },
+    { id: 'cash_2', name: 'Rekening Bank', kind: 'cash', base: 0 },
+    { id: 'cash_3', name: 'E-Wallet / QRIS', kind: 'cash', base: 0 },
+    { id: 'asset_1', name: 'Tabungan / Investasi', kind: 'asset', base: 0 }
   ],
   txs: [],
   budget: 1500000
@@ -896,6 +899,17 @@ function importJson(ev) {
   };
   r.readAsText(f);
   ev.target.value = '';
+}
+
+function resetZeroAll() {
+  if (!confirm('Nolkan semua saldo cash & aset dan hapus riwayat transaksi?')) return;
+  for (var i = 0; i < state.accounts.length; i++) {
+    state.accounts[i].base = 0;
+  }
+  state.txs = [];
+  saveLocal();
+  renderAll();
+  notify('Semua saldo & aset sudah jadi Rp 0.');
 }
 
 function clearAll() {
